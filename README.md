@@ -136,8 +136,10 @@ three steps, and none of them commits or pushes from the release script:
    It only publishes: it runs the tests in the background while it builds a universal app,
    removes debug-map paths, checks embedded resources and local-path leakage, signs, notarizes
    and staples it, writes the ZIP and `SHA256SUMS.txt` to `dist/`, **installs the release at
-   `/Applications/HAScS.app` and restarts it**, and publishes the GitHub release (the Sparkle
-   feed ships in it). The site is published afterwards with `cm deploy landing`.
+   `/Applications/HAScS.app` and restarts it**, and publishes the GitHub release with the ZIP
+   and `SHA256SUMS.txt`. HAScS has no in-app updater and no Homebrew cask: updates are new
+   downloads from [Releases](https://github.com/bobuk-io/HAScS/releases/latest). The site is
+   published afterwards with `cm deploy landing`.
 
 The previous installation is retained until the replacement starts successfully; an app that
 refuses to quit is not force-killed. Existing credentials remain in Keychain. Signing keys,
