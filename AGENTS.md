@@ -10,11 +10,12 @@
   `Scripts/release/` is a managed copy of BobukKit's `ReleaseKit`; never edit it here. A new kit
   comes in with `Scripts/update_bobukkit.sh`.
 - Releases use the shared release kit (`Scripts/release/README.md`); app facts live in `release.env`.
-- The app's Deploy makes a release: signed with Developer ID, notarized and stapled, published to GitHub Releases, **installed at `/Applications/HAScS.app` and restarted**, and the landing site deployed. The user wants installation and restart as part of every release.
-- A release is a work Ticket «Release HAScS <version>»: it raises `version.env` (and the
-  Swift version file), writes `docs/releases/v<version>.md` and, when the release needs it, the
-  landing copy (a Ticket in landing). It lands through the Merge train; then the app's Deploy
-  publishes it. Never run `Scripts/release_next.sh`, `Scripts/release.sh`, `Scripts/publish.sh`
+- The app's Deploy makes a release: signed with Developer ID, notarized and stapled, published to GitHub Releases, **installed at `/Applications/HAScS.app` and restarted**. The site is then published with `cm deploy landing`. The user wants installation and restart as part of every release.
+- A release is a work Ticket «Release HAScS <version>»: it runs `Scripts/release/prepare.sh`
+  (raises `version.env` and the Swift version file; no git), writes `docs/releases/v<version>.md`
+  and, when the release needs it, the landing copy (a Ticket in landing). It lands through the
+  Merge train; then the app's Deploy only publishes and installs it; then `cm deploy landing`.
+  `release_next.sh` does not raise the version, commit or push. Never run `Scripts/release_next.sh`, `Scripts/release.sh`, `Scripts/publish.sh`
   or `Scripts/install.sh` in a Ticket; `Scripts/release/doctor.sh` and the offline
   `Scripts/release/test_kit.sh` are safe checks.
 - Never activate real Home Assistant scenes during validation. Use a local mock server. Do not open the real scene panel for unattended testing: it immediately accepts number keys.

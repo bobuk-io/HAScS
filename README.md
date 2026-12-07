@@ -124,24 +124,24 @@ If the vector artwork changes, re-render the PNG master before packaging.
 ## Release
 
 Releases use the shared bobuk.io release kit in [`Scripts/release`](Scripts/release/README.md),
-the same scheme as Ting and Splash Finish; app facts live in `release.env`. Write
-`docs/releases/v<next version>.md`, commit the landing copy for the release, then run on a
-trusted maintainer workstation:
+the same scheme as Ting and Splash Finish; app facts live in `release.env`. A release goes in
+three steps, and none of them commits or pushes from the release script:
 
-```sh
-APP_IDENTITY='Developer ID Application: Your Name (TEAMID)' \
-NOTARY_PROFILE=your-notary-profile \
-./Scripts/release_next.sh
-```
+1. A Release Ticket writes `docs/releases/v<next version>.md` (and the landing copy, when the
+   release needs it) and runs `Scripts/release/prepare.sh [X.Y.Z]`. It raises the version
+   (default: the next patch), `BUILD_NUMBER` and the Swift version file, with no git and no network.
+2. The Ticket lands through the Merge train.
+3. The app's Deploy runs `./Scripts/release_next.sh` on a trusted maintainer workstation, with
+   `APP_IDENTITY='Developer ID Application: Your Name (TEAMID)'` and `NOTARY_PROFILE=your-notary-profile`.
+   It only publishes: it runs the tests in the background while it builds a universal app,
+   removes debug-map paths, checks embedded resources and local-path leakage, signs, notarizes
+   and staples it, writes the ZIP and `SHA256SUMS.txt` to `dist/`, **installs the release at
+   `/Applications/HAScS.app` and restarts it**, and publishes the GitHub release (the Sparkle
+   feed ships in it). The site is published afterwards with `cm deploy landing`.
 
-It raises the patch version and `BUILD_NUMBER`, runs the tests in the background while it
-builds a universal app, removes debug-map paths, checks embedded resources and local-path
-leakage, signs, notarizes and staples it, and writes the ZIP and `SHA256SUMS.txt` to
-`dist/`. It then **installs the release at `/Applications/HAScS.app` and restarts it**,
-commits and pushes, publishes the GitHub release and deploys the landing site. The previous
-installation is retained until the replacement starts successfully; an app that refuses to
-quit is not force-killed. Existing credentials remain in Keychain. Signing keys, `.env` and
-notarization credentials are never bundled. After a failure, run the same command again.
+The previous installation is retained until the replacement starts successfully; an app that
+refuses to quit is not force-killed. Existing credentials remain in Keychain. Signing keys,
+`.env` and notarization credentials are never bundled. After a failure, run the Deploy again.
 `./Scripts/release/doctor.sh` checks readiness without changing anything.
 
 Install an already prepared notarized build without rebuilding:
