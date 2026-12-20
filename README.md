@@ -7,6 +7,17 @@ Requires **macOS 14 or later**. Official releases support **Apple Silicon and In
 
 ## Install
 
+With Homebrew (update with `brew upgrade --cask bobuk-io/tap/hascs`):
+
+```sh
+brew install --cask bobuk-io/tap/hascs
+```
+
+If Homebrew asks you to trust the cask, run `brew trust --cask bobuk-io/tap/hascs`,
+then repeat the install command. Then continue with step 3 below.
+
+Or install by hand:
+
 1. Download the universal ZIP from [Releases](https://github.com/bobuk-io/HAScS/releases/latest).
 2. Unzip it and move `HAScS.app` to `/Applications`.
 3. Open the app. It starts in the menu bar without opening a window.
@@ -137,8 +148,10 @@ three steps, and none of them commits or pushes from the release script:
    removes debug-map paths, checks embedded resources and local-path leakage, signs, notarizes
    and staples it, writes the ZIP and `SHA256SUMS.txt` to `dist/`, **installs the release at
    `/Applications/HAScS.app` and restarts it**, and publishes the GitHub release with the ZIP
-   and `SHA256SUMS.txt`. HAScS has no in-app updater and no Homebrew cask: updates are new
-   downloads from [Releases](https://github.com/bobuk-io/HAScS/releases/latest). The site is
+   and `SHA256SUMS.txt`, then the Homebrew cask `bobuk-io/tap/hascs` from
+   `Scripts/homebrew_cask.rb` (retry with `Scripts/release/homebrew.sh --publish`). HAScS has
+   no in-app updater: updates are new downloads from
+   [Releases](https://github.com/bobuk-io/HAScS/releases/latest) or `brew upgrade`. The site is
    published afterwards with `cm deploy landing`.
 
 The previous installation is retained until the replacement starts successfully; an app that
