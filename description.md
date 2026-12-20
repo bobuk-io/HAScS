@@ -1,0 +1,1 @@
+Homebrew cask bobuk-io/tap/hascs: Scripts/homebrew_cask.rb and HOMEBREW_CASK=hascs, so a release publishes the cask (macOS 14, zap of preferences and the legacy .env; Keychain stays); README install line
