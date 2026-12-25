@@ -9,7 +9,7 @@ let package = Package(
         .library(name: "HAScSCore", targets: ["HAScSCore"]),
         .executable(name: "HAScS", targets: ["HAScS"]),
     ],
-    dependencies: [.package(path: "Vendor/BobukKit")],
+    dependencies: [.package(url: "https://github.com/bobuk-io/BobukKit.git", branch: "main")],
     targets: [
         .target(name: "HAScSCore", dependencies: [
             .product(name: "BobukCore", package: "BobukKit"),

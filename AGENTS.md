@@ -3,12 +3,13 @@
 - HAScS stands for **Home Assistant Scenes Selector**.
 - Use `io.bobuk.HAScS` for the app. Old `com.bobuk` identifiers are only for backward-compatible migration.
 - The GitHub repository is `bobuk-io/HAScS` and is **public**. Do not change its visibility unless the user explicitly asks. Never publish credentials.
-- Shared UI and infrastructure come from BobukKit (`Vendor/BobukKit`, read-only); read
-  `Vendor/BobukKit/README.md` and `Vendor/BobukKit/COOKBOOK.md` before adding windows, panels,
-  controls, hotkeys, file stores, processes or update code here, and follow the Project rules in
-  your Handoff (the root `AGENTS.md` of the bobuk-io workspace). The release kit in
-  `Scripts/release/` is a managed copy of BobukKit's `ReleaseKit`; never edit it here. A new kit
-  comes in with `Scripts/update_bobukkit.sh`.
+- Shared UI and infrastructure come from BobukKit, a SwiftPM package pinned in `Package.resolved`;
+  read `README.md` and `COOKBOOK.md` in `.build/checkouts/BobukKit/` (read-only; there after
+  `Scripts/check.sh --locked`) before adding windows, panels, controls, hotkeys, file stores,
+  processes or update code here, and follow the Project rules in your Handoff (the root `AGENTS.md`
+  of the bobuk-io workspace). The release kit in `Scripts/release/` is a managed copy of BobukKit's
+  `ReleaseKit` at the same revision; never edit it here. A new kit comes in with `Scripts/check.sh`;
+  repeat checks with `Scripts/check.sh --locked`.
 - Releases use the shared release kit (`Scripts/release/README.md`); app facts live in `release.env`.
 - The app's Deploy makes a release: signed with Developer ID, notarized and stapled, published to GitHub Releases, **installed at `/Applications/HAScS.app` and restarted**. The site is then published with `cm deploy landing`. The user wants installation and restart as part of every release.
 - A release is a work Ticket «Release HAScS <version>»: it runs `Scripts/release/prepare.sh`

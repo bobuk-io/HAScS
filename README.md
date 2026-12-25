@@ -102,10 +102,28 @@ an Edit menu), layout-independent digit keys (`VirtualKey`), app activation, Key
 the localized shortcut hints in the footer. Scene tiles, grid navigation, digit hotkeys, reordering, the status-item clicks
 and scene activation remain app-owned. English, Ukrainian and Russian are retained.
 
-The self-contained package is in `Vendor/BobukKit`. Edit shared components only
-in `~/GitHub/bobuk.io/BobukKit`, then run its `Scripts/sync.sh` and
-`Scripts/sync.sh --check` for all registered apps. Release EXTRA_TESTS verifies
-the snapshot hashes and runs kit tests without a separate upstream checkout.
+BobukKit is a public SwiftPM dependency on its `main` branch; no GitHub account or sibling
+checkout is needed. The tracked `Package.resolved` pins one exact revision for both the Swift
+package and the managed scripts: `Scripts/release/` and the entry points listed in
+`Scripts/release/ENTRIES`.
+
+```sh
+Scripts/check.sh --locked              # swift build, swift test and the kit's tests at the pinned revision
+Scripts/check.sh                       # a new cycle: pin the kit's current main, copy its scripts, then the same checks
+Scripts/update_bobukkit.sh --check     # read-only: compare the lock, the checkout and the managed scripts
+Scripts/release/test_spm_consumer.sh   # the dependency contract, offline, under a minute
+Scripts/release/verify_spm_build.sh    # clean isolated builds, all tests and a universal ad-hoc app; several minutes
+```
+
+Only `Scripts/check.sh` without arguments moves to a newer kit. Reviews, landing, packaging and
+releases stay at the pinned revision. After a new cycle passes, commit `Package.resolved` and
+`Scripts/` together; if it fails, fix HAScS or restore both from git.
+
+The component catalog and the recipes of the pinned revision are in `.build/checkouts/BobukKit/`
+(`README.md`, `AGENTS.md`, `COOKBOOK.md`) after `Scripts/check.sh --locked` or
+`swift package resolve`. Read them before adding windows, panels or controls. Never edit that
+checkout or the managed scripts: change shared code in the BobukKit repository, then start a new
+cycle here. For errors, see "Recovery" in [Scripts/release/README.md](Scripts/release/README.md).
 
 Use Xcode or Command Line Tools with **Swift 6.2 or later** on macOS:
 
