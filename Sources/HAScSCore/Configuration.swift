@@ -7,9 +7,9 @@ public enum ConfigurationError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .notFound: L10n.string("Configure your Home Assistant connection in Settings.")
-        case .missingValues: L10n.string("Enter the Home Assistant URL and a non-empty token.")
-        case .invalidURL: L10n.string("Enter a valid http or https URL without a username or password.")
+        case .notFound: L("Configure your Home Assistant connection in Settings.")
+        case .missingValues: L("Enter the Home Assistant URL and a non-empty token.")
+        case .invalidURL: L("Enter a valid http or https URL without a username or password.")
         }
     }
 }

@@ -1,64 +1,79 @@
-/* HAScS interface strings. User-defined Home Assistant scene names are never translated. */
-"Home scenes" = "Home scenes";
-"Choose a scene or press a number" = "Choose a scene or press a number";
+/* English: written by Scripts/release/localize.py from the code. */
+
+/* AppDelegate.swift */
+"HAScS — home scenes" = "HAScS — home scenes";
+"HAScS — click for scenes; right-click for menu" = "HAScS — click for scenes; right-click for menu";
+"Open scenes" = "Open scenes";
+"Settings…" = "Settings…";
+"Quit HAScS" = "Quit HAScS";
+"HAScS Settings" = "HAScS Settings";
+"Home scenes — HAScS" = "Home scenes — HAScS";
+
+/* ScenePanelView.swift */
 "Home Assistant scene remote" = "Home Assistant scene remote";
+"Reorder" = "Reorder";
+"Reorder scenes" = "Reorder scenes";
 "Home Assistant settings" = "Home Assistant settings";
+"Home scenes" = "Home scenes";
+"Drag tiles to reorder. Scenes will not run." = "Drag tiles to reorder. Scenes will not run.";
+"Choose a scene or press a number" = "Choose a scene or press a number";
+"%@ scene|%@ scenes" = "%@ scene|%@ scenes";
 "Loading scenes…" = "Loading scenes…";
 "Cannot connect to your home" = "Cannot connect to your home";
 "Your scenes will appear here" = "Your scenes will appear here";
 "Create a scene in Home Assistant, then refresh the list." = "Create a scene in Home Assistant, then refresh the list.";
-"Showing 9 of %lld scenes. Only keys 1–9 are available." = "Showing 9 of %lld scenes. Only keys 1–9 are available.";
+"Showing 9 of %@ scenes. Only keys 1–9 are available." = "Showing 9 of %@ scenes. Only keys 1–9 are available.";
 "Activation request sent" = "Activation request sent";
+"Move earlier" = "Move earlier";
+"Move later" = "Move later";
 "Refresh" = "Refresh";
-"Settings…" = "Settings…";
+"Shift + arrows move" = "Shift + arrows move";
+"Cancel" = "Cancel";
+"Done" = "Done";
 "Last request · %@" = "Last request · %@";
 "1–9 run" = "1–9 run";
-"↑↓ select   ↵ run" = "↑↓ select   ↵ run";
 "select" = "select";
 "run" = "run";
-"close" = "close";
 "esc  close" = "esc  close";
 "Close remote" = "Close remote";
 "Connecting…" = "Connecting…";
 "Not connected" = "Not connected";
 "Unavailable" = "Unavailable";
-"%@, scene %lld" = "%@, scene %lld";
-"%@, scene %lld, unavailable" = "%@, scene %lld, unavailable";
-"Run scene" = "Run scene";
-"Reorder" = "Reorder";
-"Reorder scenes" = "Reorder scenes";
-"Drag tiles to reorder. Scenes will not run." = "Drag tiles to reorder. Scenes will not run.";
-"Shift + arrows move" = "Shift + arrows move";
 "Select to move with Shift and arrow keys" = "Select to move with Shift and arrow keys";
-"Move earlier" = "Move earlier";
-"Move later" = "Move later";
-"Done" = "Done";
+"Run scene" = "Run scene";
+"%@, scene %@" = "%@, scene %@";
+"%@, scene %@, unavailable" = "%@, scene %@, unavailable";
+
+/* SceneStore.swift */
+"%@ The scene may have run. Check your devices before trying again." = "%@ The scene may have run. Check your devices before trying again.";
+
+/* SettingsView.swift */
 "Connection to your home" = "Connection to your home";
 "Server URL" = "Server URL";
 "Access token" = "Access token";
+"Leave this field empty to keep the current token." = "Leave this field empty to keep the current token.";
+"Language" = "Language";
+"Language changes take effect after restarting HAScS." = "Language changes take effect after restarting HAScS.";
+"The URL and token are stored in macOS Keychain, not inside the app." = "The URL and token are stored in macOS Keychain, not inside the app.";
+"Save" = "Save";
 "Saved in Keychain" = "Saved in Keychain";
 "Long-lived access token" = "Long-lived access token";
-"Leave this field empty to keep the current token." = "Leave this field empty to keep the current token.";
-"The URL and token are stored in macOS Keychain, not inside the app." = "The URL and token are stored in macOS Keychain, not inside the app.";
-"Cancel" = "Cancel";
-"Save" = "Save";
-"Language" = "Language";
-"System language" = "System language";
-"Language changes take effect after restarting HAScS." = "Language changes take effect after restarting HAScS.";
-"HAScS — home scenes" = "HAScS — home scenes";
-"HAScS — click for scenes; right-click for menu" = "HAScS — click for scenes; right-click for menu";
-"Open scenes" = "Open scenes";
-"Quit HAScS" = "Quit HAScS";
-"HAScS Settings" = "HAScS Settings";
-"Home scenes — HAScS" = "Home scenes — HAScS";
+
+/* Configuration.swift */
 "Configure your Home Assistant connection in Settings." = "Configure your Home Assistant connection in Settings.";
 "Enter the Home Assistant URL and a non-empty token." = "Enter the Home Assistant URL and a non-empty token.";
 "Enter a valid http or https URL without a username or password." = "Enter a valid http or https URL without a username or password.";
+
+/* CredentialStore.swift */
+"Unable to access Keychain (code %@). Make sure it is unlocked and HAScS is allowed access." = "Unable to access Keychain (code %@). Make sure it is unlocked and HAScS is allowed access.";
+"The Keychain settings are damaged. Enter the URL and token again in Settings." = "The Keychain settings are damaged. Enter the URL and token again in Settings.";
+
+/* HomeAssistantClient.swift */
 "Home Assistant rejected the token. Check the access token in Settings." = "Home Assistant rejected the token. Check the access token in Settings.";
-"Home Assistant returned HTTP error %lld." = "Home Assistant returned HTTP error %lld.";
+"Home Assistant returned HTTP error %@." = "Home Assistant returned HTTP error %@.";
 "Invalid response from Home Assistant." = "Invalid response from Home Assistant.";
 "Unable to read the Home Assistant scene list." = "Unable to read the Home Assistant scene list.";
 "Unable to connect to Home Assistant. Check the connection and server URL in Settings." = "Unable to connect to Home Assistant. Check the connection and server URL in Settings.";
-"Unable to access Keychain (code %lld). Make sure it is unlocked and HAScS is allowed access." = "Unable to access Keychain (code %lld). Make sure it is unlocked and HAScS is allowed access.";
-"The Keychain settings are damaged. Enter the URL and token again in Settings." = "The Keychain settings are damaged. Enter the URL and token again in Settings.";
-"%@ The scene may have run. Check your devices before trying again." = "%@ The scene may have run. Check your devices before trying again.";
+
+/* Localization.swift */
+"System language" = "System language";

@@ -34,7 +34,7 @@ struct ScenePanelView: View {
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(.primary.opacity(0.10)))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Home Assistant scene remote", bundle: L10n.bundle))
+        .accessibilityLabel(Text(L("Home Assistant scene remote")))
         .onChange(of: store.isReordering) { dropTargetID = nil }
     }
 
@@ -46,22 +46,22 @@ struct ScenePanelView: View {
             Text("HAScS").font(.system(.caption, design: .rounded, weight: .semibold))
             Spacer()
             Circle().fill(statusColor).frame(width: 6, height: 6).accessibilityHidden(true)
-            Text(statusLabel, bundle: L10n.bundle).font(.caption2).foregroundStyle(.secondary)
+            Text(statusLabel).font(.caption2).foregroundStyle(.secondary)
             if !store.isReordering && store.status == .ready && store.slots.count > 1 {
                 Button(action: store.beginReordering) {
-                    Label { Text("Reorder", bundle: L10n.bundle) } icon: { Image(systemName: "arrow.up.arrow.down") }
+                    Label { Text(L("Reorder")) } icon: { Image(systemName: "arrow.up.arrow.down") }
                 }
                 .disabled(store.isActivating || store.successName != nil)
-                .help(Text("Reorder scenes", bundle: L10n.bundle))
-                .accessibilityLabel(Text("Reorder scenes", bundle: L10n.bundle))
+                .help(Text(L("Reorder scenes")))
+                .accessibilityLabel(Text(L("Reorder scenes")))
             }
             Button(action: settings) {
                 Image(systemName: "gearshape").font(.system(size: 13))
             }
             .buttonStyle(.plain)
             .foregroundStyle(.secondary)
-            .help(Text("Home Assistant settings", bundle: L10n.bundle))
-            .accessibilityLabel(Text("Home Assistant settings", bundle: L10n.bundle))
+            .help(Text(L("Home Assistant settings")))
+            .accessibilityLabel(Text(L("Home Assistant settings")))
             .padding(.leading, 8)
         }
         .padding(.horizontal, 25)
@@ -71,13 +71,13 @@ struct ScenePanelView: View {
     private var title: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Home scenes", bundle: L10n.bundle).font(.system(size: 28, weight: .semibold)).tracking(-0.8)
-                Text(store.isReordering ? "Drag tiles to reorder. Scenes will not run." : "Choose a scene or press a number", bundle: L10n.bundle)
+                Text(L("Home scenes")).font(.system(size: 28, weight: .semibold)).tracking(-0.8)
+                Text(store.isReordering ? L("Drag tiles to reorder. Scenes will not run.") : L("Choose a scene or press a number"))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             if store.status == .ready {
-                Text("\(store.totalScenes) scenes", bundle: L10n.bundle)
+                Text(L(store.totalScenes, "%@ scene|%@ scenes"))
                     .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
                     .padding(.horizontal, 9).padding(.vertical, 6)
                     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.primary.opacity(0.10)))
@@ -93,15 +93,15 @@ struct ScenePanelView: View {
         case .loading:
             VStack(spacing: 12) {
                 ProgressView().controlSize(.regular)
-                Text("Loading scenes…", bundle: L10n.bundle).font(.callout).foregroundStyle(.secondary)
+                Text(L("Loading scenes…")).font(.callout).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .error(let message):
-            emptyState(symbol: "wifi.slash", title: "Cannot connect to your home", message: Text(message))
+            emptyState(symbol: "wifi.slash", title: L("Cannot connect to your home"), message: Text(message))
         case .ready:
             if store.slots.isEmpty {
-                emptyState(symbol: "square.grid.2x2", title: "Your scenes will appear here",
-                           message: Text("Create a scene in Home Assistant, then refresh the list.", bundle: L10n.bundle))
+                emptyState(symbol: "square.grid.2x2", title: L("Your scenes will appear here"),
+                           message: Text(L("Create a scene in Home Assistant, then refresh the list.")))
             } else {
                 sceneGrid
             }
@@ -141,7 +141,7 @@ struct ScenePanelView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(message)
             } else if store.totalScenes > 9 {
-                Text("Showing 9 of \(store.totalScenes) scenes. Only keys 1–9 are available.", bundle: L10n.bundle)
+                Text(L("Showing 9 of \(store.totalScenes) scenes. Only keys 1–9 are available."))
                     .font(.caption2).foregroundStyle(.secondary)
             }
         }
@@ -152,7 +152,7 @@ struct ScenePanelView: View {
                 VStack(spacing: 8) {
                     Image(systemName: "checkmark.circle.fill").font(.system(size: 34)).foregroundStyle(.green)
                     Text(success).font(.title3.weight(.semibold))
-                    Text("Activation request sent", bundle: L10n.bundle).font(.caption).foregroundStyle(.secondary)
+                    Text(L("Activation request sent")).font(.caption).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(.regularMaterial)
@@ -192,21 +192,21 @@ struct ScenePanelView: View {
                         if let index = store.slots.firstIndex(where: { $0.id == slot.id }) {
                             store.moveScene(slot.id, toPosition: index - 1)
                         }
-                    } label: { Text("Move earlier", bundle: L10n.bundle) }
+                    } label: { Text(L("Move earlier")) }
                     .disabled(slot.id == store.slots.first?.id)
                     Button {
                         if let index = store.slots.firstIndex(where: { $0.id == slot.id }) {
                             store.moveScene(slot.id, toPosition: index + 1)
                         }
-                    } label: { Text("Move later", bundle: L10n.bundle) }
+                    } label: { Text(L("Move later")) }
                     .disabled(slot.id == store.slots.last?.id)
                 }
-                .accessibilityAction(named: Text("Move earlier", bundle: L10n.bundle)) {
+                .accessibilityAction(named: Text(L("Move earlier"))) {
                     if let index = store.slots.firstIndex(where: { $0.id == slot.id }) {
                         store.moveScene(slot.id, toPosition: index - 1)
                     }
                 }
-                .accessibilityAction(named: Text("Move later", bundle: L10n.bundle)) {
+                .accessibilityAction(named: Text(L("Move later"))) {
                     if let index = store.slots.firstIndex(where: { $0.id == slot.id }) {
                         store.moveScene(slot.id, toPosition: index + 1)
                     }
@@ -216,14 +216,14 @@ struct ScenePanelView: View {
         }
     }
 
-    private func emptyState(symbol: String, title: LocalizedStringKey, message: Text) -> some View {
+    private func emptyState(symbol: String, title: String, message: Text) -> some View {
         VStack(spacing: 11) {
             Image(systemName: symbol).font(.system(size: 27)).foregroundStyle(.secondary).accessibilityHidden(true)
-            Text(title, bundle: L10n.bundle).font(.headline)
+            Text(title).font(.headline)
             message.font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 360)
             HStack {
-                Button(action: refresh) { Text("Refresh", bundle: L10n.bundle) }
-                Button(action: settings) { Text("Settings…", bundle: L10n.bundle) }
+                Button(action: refresh) { Text(L("Refresh")) }
+                Button(action: settings) { Text(L("Settings…")) }
             }
             .padding(.top, 5)
         }
@@ -236,29 +236,29 @@ struct ScenePanelView: View {
             Divider()
             HStack(spacing: 8) {
                 if store.isReordering {
-                    Text("Shift + arrows move", bundle: L10n.bundle)
+                    Text(L("Shift + arrows move"))
                     Spacer()
                     Button { store.finishReordering(save: false) } label: {
-                        Text("Cancel", bundle: L10n.bundle)
+                        Text(L("Cancel"))
                     }
                     Button { store.finishReordering(save: true) } label: {
-                        Text("Done", bundle: L10n.bundle)
+                        Text(L("Done"))
                     }
                     .buttonStyle(.borderedProminent)
                 } else {
                     if let last = store.lastSentName {
-                        Text("Last request · \(last)", bundle: L10n.bundle).lineLimit(1)
+                        Text(L("Last request · \(last)")).lineLimit(1)
                     } else {
                         Image(systemName: "keyboard").accessibilityHidden(true)
-                        Text("1–9 run", bundle: L10n.bundle)
+                        Text(L("1–9 run"))
                     }
                     Spacer()
                     ShortcutFooter([
-                        .init("↑↓", L10n.string("select")),
-                        .init("↵", L10n.string("run")),
+                        .init("↑↓", L("select")),
+                        .init("↵", L("run")),
                     ], palette: RemoteStyle.palette)
-                    Button(action: close) { Text("esc  close", bundle: L10n.bundle) }.buttonStyle(.plain)
-                        .accessibilityLabel(Text("Close remote", bundle: L10n.bundle))
+                    Button(action: close) { Text(L("esc  close")) }.buttonStyle(.plain)
+                        .accessibilityLabel(Text(L("Close remote")))
                 }
             }
             .font(.caption2).foregroundStyle(.secondary)
@@ -268,11 +268,11 @@ struct ScenePanelView: View {
     }
 
 
-    private var statusLabel: LocalizedStringKey {
+    private var statusLabel: String {
         switch store.status {
-        case .loading: "Connecting…"
+        case .loading: L("Connecting…")
         case .ready: "Home Assistant"
-        case .error: "Not connected"
+        case .error: L("Not connected")
         }
     }
     private var statusColor: Color {
@@ -311,7 +311,7 @@ private struct SceneTile: View {
                 }
                 Spacer(minLength: 16)
                 Text(slot.scene.name).font(featured ? .title3 : .body).lineLimit(1).truncationMode(.tail)
-                if !slot.scene.isAvailable { Text("Unavailable", bundle: L10n.bundle).font(.caption2).padding(.top, 3) }
+                if !slot.scene.isAvailable { Text(L("Unavailable")).font(.caption2).padding(.top, 3) }
             }
             .foregroundStyle(featured ? RemoteStyle.featuredText : Color.primary)
             .padding(16)
@@ -326,14 +326,14 @@ private struct SceneTile: View {
         .disabled((!editing && !slot.scene.isAvailable) || busy)
         .onHover { hovering = $0 }
         .accessibilityLabel(accessibilityTitle)
-        .accessibilityHint(Text(editing ? "Select to move with Shift and arrow keys" : "Run scene", bundle: L10n.bundle))
+        .accessibilityHint(Text(editing ? L("Select to move with Shift and arrow keys") : L("Run scene")))
     }
 
     private var accessibilityTitle: Text {
         if slot.scene.isAvailable {
-            Text("\(slot.scene.name), scene \(slot.number)", bundle: L10n.bundle)
+            Text(L("\(slot.scene.name), scene \(slot.number)"))
         } else {
-            Text("\(slot.scene.name), scene \(slot.number), unavailable", bundle: L10n.bundle)
+            Text(L("\(slot.scene.name), scene \(slot.number), unavailable"))
         }
     }
 

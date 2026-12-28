@@ -91,7 +91,7 @@ final class SceneStore {
             guard generation == activationGeneration else { return false }
             isActivating = false
             // An interrupted request may already have reached HA; never promise it did not.
-            activationError = L10n.uncertainActivation(error.localizedDescription)
+            activationError = L("\(error.localizedDescription) The scene may have run. Check your devices before trying again.")
             return false
         }
     }

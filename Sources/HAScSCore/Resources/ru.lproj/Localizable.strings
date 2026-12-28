@@ -1,64 +1,79 @@
-/* Русская локализация HAScS. Названия сцен из Home Assistant не переводятся. */
-"Home scenes" = "Сцены дома";
-"Choose a scene or press a number" = "Выберите сцену или нажмите номер";
+/* ru */
+
+/* AppDelegate.swift */
+"HAScS — home scenes" = "HAScS — сцены дома";
+"HAScS — click for scenes; right-click for menu" = "HAScS — открыть сцены; правый клик для меню";
+"Open scenes" = "Открыть сцены";
+"Settings…" = "Настройки…";
+"Quit HAScS" = "Выйти из HAScS";
+"HAScS Settings" = "Настройки HAScS";
+"Home scenes — HAScS" = "Сцены дома — HAScS";
+
+/* ScenePanelView.swift */
 "Home Assistant scene remote" = "Пульт сцен Home Assistant";
+"Reorder" = "Порядок";
+"Reorder scenes" = "Изменить порядок сцен";
 "Home Assistant settings" = "Настройки Home Assistant";
+"Home scenes" = "Сцены дома";
+"Drag tiles to reorder. Scenes will not run." = "Перетаскивайте плитки. Сцены не будут запускаться.";
+"Choose a scene or press a number" = "Выберите сцену или нажмите номер";
+"%@ scene|%@ scenes" = "%@ сцена|%@ сцены|%@ сцен";
 "Loading scenes…" = "Загружаем сцены…";
 "Cannot connect to your home" = "Нет связи с домом";
 "Your scenes will appear here" = "Здесь будут ваши сцены";
 "Create a scene in Home Assistant, then refresh the list." = "Создайте сцену в Home Assistant и обновите список.";
-"Showing 9 of %lld scenes. Only keys 1–9 are available." = "Показаны 9 из %lld сцен. Доступны только клавиши 1–9.";
+"Showing 9 of %@ scenes. Only keys 1–9 are available." = "Показаны 9 из %@ сцен. Доступны только клавиши 1–9.";
 "Activation request sent" = "Запрос на запуск отправлен";
+"Move earlier" = "Переместить раньше";
+"Move later" = "Переместить позже";
 "Refresh" = "Обновить";
-"Settings…" = "Настройки…";
+"Shift + arrows move" = "Shift + стрелки — переместить";
+"Cancel" = "Отмена";
+"Done" = "Готово";
 "Last request · %@" = "Последний запрос · %@";
 "1–9 run" = "1–9 запуск";
-"↑↓ select   ↵ run" = "↑↓ выбор   ↵ запуск";
 "select" = "выбор";
 "run" = "запуск";
-"close" = "закрыть";
 "esc  close" = "esc  закрыть";
 "Close remote" = "Закрыть пульт";
 "Connecting…" = "Подключение…";
 "Not connected" = "Нет подключения";
 "Unavailable" = "Недоступна";
-"%@, scene %lld" = "%@, сцена %lld";
-"%@, scene %lld, unavailable" = "%@, сцена %lld, недоступна";
-"Run scene" = "Запустить сцену";
-"Reorder" = "Порядок";
-"Reorder scenes" = "Изменить порядок сцен";
-"Drag tiles to reorder. Scenes will not run." = "Перетаскивайте плитки. Сцены не будут запускаться.";
-"Shift + arrows move" = "Shift + стрелки — переместить";
 "Select to move with Shift and arrow keys" = "Выберите, затем перемещайте с помощью Shift и стрелок";
-"Move earlier" = "Переместить раньше";
-"Move later" = "Переместить позже";
-"Done" = "Готово";
+"Run scene" = "Запустить сцену";
+"%@, scene %@" = "%@, сцена %@";
+"%@, scene %@, unavailable" = "%@, сцена %@, недоступна";
+
+/* SceneStore.swift */
+"%@ The scene may have run. Check your devices before trying again." = "%@ Сцена могла запуститься. Проверьте устройства перед повтором.";
+
+/* SettingsView.swift */
 "Connection to your home" = "Подключение к вашему дому";
 "Server URL" = "Адрес сервера";
 "Access token" = "Токен доступа";
+"Leave this field empty to keep the current token." = "Оставьте поле пустым, чтобы сохранить текущий токен.";
+"Language" = "Язык";
+"Language changes take effect after restarting HAScS." = "Язык изменится после перезапуска HAScS.";
+"The URL and token are stored in macOS Keychain, not inside the app." = "Адрес и токен хранятся в Связке ключей macOS и не встраиваются в приложение.";
+"Save" = "Сохранить";
 "Saved in Keychain" = "Сохранён в Связке ключей";
 "Long-lived access token" = "Токен длительного доступа";
-"Leave this field empty to keep the current token." = "Оставьте поле пустым, чтобы сохранить текущий токен.";
-"The URL and token are stored in macOS Keychain, not inside the app." = "Адрес и токен хранятся в Связке ключей macOS и не встраиваются в приложение.";
-"Cancel" = "Отмена";
-"Save" = "Сохранить";
-"Language" = "Язык";
-"System language" = "Язык системы";
-"Language changes take effect after restarting HAScS." = "Язык изменится после перезапуска HAScS.";
-"HAScS — home scenes" = "HAScS — сцены дома";
-"HAScS — click for scenes; right-click for menu" = "HAScS — открыть сцены; правый клик для меню";
-"Open scenes" = "Открыть сцены";
-"Quit HAScS" = "Выйти из HAScS";
-"HAScS Settings" = "Настройки HAScS";
-"Home scenes — HAScS" = "Сцены дома — HAScS";
+
+/* Configuration.swift */
 "Configure your Home Assistant connection in Settings." = "Настройте подключение к Home Assistant в настройках приложения.";
 "Enter the Home Assistant URL and a non-empty token." = "Укажите адрес Home Assistant и непустой токен.";
 "Enter a valid http or https URL without a username or password." = "Укажите корректный адрес http или https без логина и пароля.";
+
+/* CredentialStore.swift */
+"Unable to access Keychain (code %@). Make sure it is unlocked and HAScS is allowed access." = "Не удалось получить доступ к Связке ключей (код %@). Проверьте, разблокирована ли она и разрешён ли доступ HAScS.";
+"The Keychain settings are damaged. Enter the URL and token again in Settings." = "Настройки в Связке ключей повреждены. Введите адрес и токен заново в настройках.";
+
+/* HomeAssistantClient.swift */
 "Home Assistant rejected the token. Check the access token in Settings." = "Home Assistant отклонил токен. Проверьте токен доступа в настройках.";
-"Home Assistant returned HTTP error %lld." = "Home Assistant вернул ошибку HTTP %lld.";
+"Home Assistant returned HTTP error %@." = "Home Assistant вернул ошибку HTTP %@.";
 "Invalid response from Home Assistant." = "Некорректный ответ Home Assistant.";
 "Unable to read the Home Assistant scene list." = "Не удалось прочитать список сцен Home Assistant.";
 "Unable to connect to Home Assistant. Check the connection and server URL in Settings." = "Не удалось подключиться к Home Assistant. Проверьте соединение и адрес сервера в настройках.";
-"Unable to access Keychain (code %lld). Make sure it is unlocked and HAScS is allowed access." = "Не удалось получить доступ к Связке ключей (код %lld). Проверьте, разблокирована ли она и разрешён ли доступ HAScS.";
-"The Keychain settings are damaged. Enter the URL and token again in Settings." = "Настройки в Связке ключей повреждены. Введите адрес и токен заново в настройках.";
-"%@ The scene may have run. Check your devices before trying again." = "%@ Сцена могла запуститься. Проверьте устройства перед повтором.";
+
+/* Localization.swift */
+"System language" = "Язык системы";

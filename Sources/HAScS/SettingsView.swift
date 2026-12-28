@@ -24,22 +24,22 @@ struct SettingsView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Home Assistant").font(.title3.weight(.semibold))
-                    Text("Connection to your home", bundle: L10n.bundle).font(.callout).foregroundStyle(.secondary)
+                    Text(L("Connection to your home")).font(.callout).foregroundStyle(.secondary)
                 }
             }
             .padding(.bottom, 24)
 
             Form {
                 TextField(text: $address, prompt: Text(verbatim: "https://homeassistant.local:8123")) {
-                    Text("Server URL", bundle: L10n.bundle)
+                    Text(L("Server URL"))
                 }
                 .textContentType(.URL)
                 SecureField(text: $newToken, prompt: tokenPrompt) {
-                    Text("Access token", bundle: L10n.bundle)
+                    Text(L("Access token"))
                 }
                 .textContentType(.password)
                 if hasSavedToken {
-                    Text("Leave this field empty to keep the current token.", bundle: L10n.bundle)
+                    Text(L("Leave this field empty to keep the current token."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Picker(selection: $language) {
@@ -47,9 +47,9 @@ struct SettingsView: View {
                         Text(choice.displayName).tag(choice)
                     }
                 } label: {
-                    Text("Language", bundle: L10n.bundle)
+                    Text(L("Language"))
                 }
-                Text("Language changes take effect after restarting HAScS.", bundle: L10n.bundle)
+                Text(L("Language changes take effect after restarting HAScS."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             .formStyle(.grouped)
@@ -57,7 +57,7 @@ struct SettingsView: View {
             .frame(height: hasSavedToken ? 245 : 215)
 
             Label {
-                Text("The URL and token are stored in macOS Keychain, not inside the app.", bundle: L10n.bundle)
+                Text(L("The URL and token are stored in macOS Keychain, not inside the app."))
             } icon: {
                 Image(systemName: "lock.shield")
             }
@@ -77,8 +77,8 @@ struct SettingsView: View {
             Divider()
             HStack {
                 Spacer()
-                Button(action: onCancel) { Text("Cancel", bundle: L10n.bundle) }.keyboardShortcut(.cancelAction)
-                Button(action: save) { Text("Save", bundle: L10n.bundle) }.keyboardShortcut(.defaultAction).disabled(isSaving)
+                Button(action: onCancel) { Text(L("Cancel")) }.keyboardShortcut(.cancelAction)
+                Button(action: save) { Text(L("Save")) }.keyboardShortcut(.defaultAction).disabled(isSaving)
             }
             .padding(.top, 16)
         }
@@ -90,9 +90,9 @@ struct SettingsView: View {
 
     private var tokenPrompt: Text {
         if hasSavedToken {
-            Text("Saved in Keychain", bundle: L10n.bundle)
+            Text(L("Saved in Keychain"))
         } else {
-            Text("Long-lived access token", bundle: L10n.bundle)
+            Text(L("Long-lived access token"))
         }
     }
 

@@ -9,11 +9,11 @@ public enum HomeAssistantError: LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .unauthorized: L10n.string("Home Assistant rejected the token. Check the access token in Settings.")
-        case .response(let status): L10n.httpError(status)
-        case .invalidResponse: L10n.string("Invalid response from Home Assistant.")
-        case .invalidData: L10n.string("Unable to read the Home Assistant scene list.")
-        case .network: L10n.string("Unable to connect to Home Assistant. Check the connection and server URL in Settings.")
+        case .unauthorized: L("Home Assistant rejected the token. Check the access token in Settings.")
+        case .response(let status): L("Home Assistant returned HTTP error \(status).")
+        case .invalidResponse: L("Invalid response from Home Assistant.")
+        case .invalidData: L("Unable to read the Home Assistant scene list.")
+        case .network: L("Unable to connect to Home Assistant. Check the connection and server URL in Settings.")
         }
     }
 }

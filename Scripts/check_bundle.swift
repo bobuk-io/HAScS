@@ -33,9 +33,8 @@ for language in ["en", "uk", "ru"] {
     }
     let title = String(localized: "Home scenes", bundle: bundle, locale: Locale(identifier: language))
     require(title == expected[language], "translation lookup failed for \(language)")
-    let count = 5
-    let plural = String(localized: "\(count) scenes", bundle: bundle, locale: Locale(identifier: language))
-    require(plural == (language == "en" ? "5 scenes" : "5 сцен"), "plural lookup failed for \(language)")
-    print("\(language): \(title) · \(plural)")
+    let forms = bundle.localizedString(forKey: "%@ scene|%@ scenes", value: nil, table: nil).split(separator: "|")
+    require(forms.count == (language == "en" ? 2 : 3), "plural forms missing for \(language)")
+    print("\(language): \(title) · \(forms.joined(separator: ", "))")
 }
 print("BUNDLE_CHECK_PASSED")

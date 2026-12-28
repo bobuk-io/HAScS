@@ -22,7 +22,7 @@ let package = Package(
             .product(name: "BobukSystem", package: "BobukKit"),
             .product(name: "BobukUI", package: "BobukKit"),
         ]),
-        .testTarget(name: "HAScSCoreTests", dependencies: ["HAScSCore"]),
+        .testTarget(name: "HAScSCoreTests", dependencies: ["HAScSCore", .product(name: "BobukCore", package: "BobukKit")]),
         .testTarget(name: "HAScSAppTests", dependencies: [
             "HAScS", "HAScSCore",
             .product(name: "BobukCore", package: "BobukKit"),

@@ -8,9 +8,9 @@ public enum CredentialError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .keychain(let status):
-            L10n.keychainError(status)
+            L("Unable to access Keychain (code \(status)). Make sure it is unlocked and HAScS is allowed access.")
         case .corrupt:
-            L10n.string("The Keychain settings are damaged. Enter the URL and token again in Settings.")
+            L("The Keychain settings are damaged. Enter the URL and token again in Settings.")
         }
     }
 }

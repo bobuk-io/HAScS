@@ -63,9 +63,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func configureStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         guard let button = statusItem.button else { return }
-        button.image = NSImage(systemSymbolName: "house", accessibilityDescription: L10n.string("HAScS — home scenes"))
+        button.image = NSImage(systemSymbolName: "house", accessibilityDescription: L("HAScS — home scenes"))
         button.image?.isTemplate = true
-        button.toolTip = L10n.string("HAScS — click for scenes; right-click for menu")
+        button.toolTip = L("HAScS — click for scenes; right-click for menu")
         button.target = self
         button.action = #selector(statusClicked(_:))
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -74,10 +74,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func statusClicked(_ sender: NSStatusBarButton) {
         if NSApp.currentEvent?.type == .rightMouseUp {
             let menu = NSMenu()
-            menu.addItem(withTitle: L10n.string("Open scenes"), action: #selector(openFromMenu), keyEquivalent: "")
-            menu.addItem(withTitle: L10n.string("Settings…"), action: #selector(openSettings), keyEquivalent: ",")
+            menu.addItem(withTitle: L("Open scenes"), action: #selector(openFromMenu), keyEquivalent: "")
+            menu.addItem(withTitle: L("Settings…"), action: #selector(openSettings), keyEquivalent: ",")
             menu.addItem(.separator())
-            menu.addItem(withTitle: L10n.string("Quit HAScS"), action: #selector(quit), keyEquivalent: "q")
+            menu.addItem(withTitle: L("Quit HAScS"), action: #selector(quit), keyEquivalent: "q")
             menu.items.forEach { $0.target = self }
             statusItem.menu = menu
             sender.performClick(nil)
@@ -103,7 +103,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let size = ChromeMetrics.windowSize(forBody: NSSize(width: 540, height: 485))
         let window = ChromeWindow(contentRect: NSRect(origin: .zero, size: size),
                                   style: RemoteStyle.palette.chromeStyle, resizable: false, showsTitle: true)
-        window.title = L10n.string("HAScS Settings")
+        window.title = L("HAScS Settings")
         return window
     }
 
@@ -126,7 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The floating, non-activating scene panel on every Space; it may become main for the grid.
     static func makeScenePanel() -> BobukPanel {
         let panel = BobukPanel(contentRect: NSRect(x: 0, y: 0, width: 622, height: 505), kind: .floating)
-        panel.title = L10n.string("Home scenes — HAScS")
+        panel.title = L("Home scenes — HAScS")
         panel.allowsMain = true
         panel.collectionBehavior.insert(.transient)
         return panel
