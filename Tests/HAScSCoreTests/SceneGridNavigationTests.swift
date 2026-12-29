@@ -71,6 +71,27 @@ final class SceneGridNavigationTests: XCTestCase {
         XCTAssertEqual(SceneGridLayout.destination(in: sparse, from: 9, direction: .up)?.number, 2)
     }
 
+    func testFiveScenesKeepTheWideFirstTile() throws {
+        let slots = try slots(count: 5)
+        XCTAssertEqual(SceneGridLayout.rows(for: slots).map { $0.slots.map(\.number) }, [[1, 2], [3, 4, 5]])
+        XCTAssertEqual(SceneGridLayout.rows(for: slots).map(\.featured), [true, false])
+        for (from, direction, expected) in [(1, SceneGridDirection.down, 3), (4, .up, 1), (5, .up, 2), (2, .down, 5)] {
+            XCTAssertEqual(SceneGridLayout.destination(in: slots, from: from, direction: direction)?.number, expected)
+        }
+        XCTAssertNil(SceneGridLayout.destination(in: slots, from: 5, direction: .down))
+    }
+
+    func testUnavailableFirstTileIsReachedOnlyWhileReordering() throws {
+        let slots = try slots(unavailable: [1])
+        XCTAssertNil(SceneGridLayout.destination(in: slots, from: 2, direction: .left))
+        XCTAssertEqual(SceneGridLayout.destination(in: slots, from: 2, direction: .left, includeUnavailable: true)?.number, 1)
+        // Up from the first column takes the available tile of the row, and the column is not lost.
+        let up = try XCTUnwrap(SceneGridLayout.destination(in: slots, from: 3, direction: .up))
+        XCTAssertEqual(up.number, 2)
+        XCTAssertEqual(up.column, 0)
+        XCTAssertEqual(SceneGridLayout.destination(in: slots, from: 3, direction: .up, includeUnavailable: true)?.number, 1)
+    }
+
     func testEmptySingleAndMissingSelectionAreSafe() throws {
         for direction in SceneGridDirection.allCases {
             XCTAssertNil(SceneGridLayout.destination(in: [], from: nil, direction: direction))

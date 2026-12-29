@@ -14,6 +14,24 @@ enum RemoteStyle {
     }
 }
 
+/// A fixed hover or drop target for the focus demo and its pictures: a pointer cannot stand on a tile
+/// there. The app never sets it.
+struct ScenePointerPreview: Equatable {
+    var hoveredID: String?
+    var dropTargetID: String?
+}
+
+private struct ScenePointerPreviewKey: EnvironmentKey {
+    static let defaultValue: ScenePointerPreview? = nil
+}
+
+extension EnvironmentValues {
+    var scenePointerPreview: ScenePointerPreview? {
+        get { self[ScenePointerPreviewKey.self] }
+        set { self[ScenePointerPreviewKey.self] = newValue }
+    }
+}
+
 struct ScenePanelView: View {
     let store: SceneStore
     let activate: (Int) -> Void
@@ -21,6 +39,7 @@ struct ScenePanelView: View {
     let refresh: () -> Void
     let settings: () -> Void
     @State private var dropTargetID: String?
+    @Environment(\.scenePointerPreview) private var pointerPreview
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -129,7 +148,8 @@ struct ScenePanelView: View {
                     }
                 }
                 .scrollIndicators(.automatic)
-                .onChange(of: store.selectedNumber) {
+                // Also at first: the only available scene can stand below the visible rows.
+                .onChange(of: store.selectedNumber, initial: true) {
                     if let id = store.slots.first(where: { $0.number == store.selectedNumber })?.id {
                         proxy.scrollTo(id, anchor: nil)
                     }
@@ -174,16 +194,16 @@ struct ScenePanelView: View {
                 .draggable(slot.id)
                 .dropDestination(for: String.self) { ids, _ in
                     dropTargetID = nil
-                    guard ids.count == 1, let id = ids.first,
-                          let position = store.slots.firstIndex(where: { $0.id == slot.id }) else { return false }
-                    return store.moveScene(id, toPosition: position)
+                    return store.dropScenes(ids, on: slot.id)
                 } isTargeted: { targeted in
                     if targeted { dropTargetID = slot.id }
                     else if dropTargetID == slot.id { dropTargetID = nil }
                 }
                 .overlay {
-                    if dropTargetID == slot.id {
-                        RoundedRectangle(cornerRadius: 11).strokeBorder(Color.accentColor, lineWidth: 3)
+                    // Dashes on the edge: another shape than the solid, inset focus outline.
+                    if (pointerPreview?.dropTargetID ?? dropTargetID) == slot.id {
+                        RoundedRectangle(cornerRadius: SceneTile.cornerRadius)
+                            .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 3, dash: [9, 6]))
                             .allowsHitTesting(false)
                     }
                 }
@@ -284,7 +304,27 @@ struct ScenePanelView: View {
     }
 }
 
-private struct SceneTile: View {
+/// The keyboard selection of a tile: the focus outline of BobukKit's `PickerRow`, inside the tile and
+/// apart from its edge. It takes no space in the grid, no clicks and no accessibility element.
+struct SceneFocusIndicator: View {
+    /// The outline and the tile have the same corner center.
+    static let inset = SceneTile.cornerRadius - PickerMetrics.rowRadius
+    let focused: Bool
+    /// The ink of the outline; it must stand out from the fill of the tile.
+    let ink: NSColor
+
+    var body: some View {
+        var palette = RemoteStyle.palette
+        palette.text = ink
+        return PickerRow(selected: false, focused: focused, palette: palette) { Color.clear }
+            .padding(Self.inset)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+struct SceneTile: View {
+    static let cornerRadius: CGFloat = 11
     let slot: SceneSlot
     let featured: Bool
     let selected: Bool
@@ -292,7 +332,10 @@ private struct SceneTile: View {
     let editing: Bool
     let action: () -> Void
     @Environment(\.colorScheme) private var colorScheme
-    @State private var hovering = false
+    @Environment(\.scenePointerPreview) private var pointerPreview
+    @State private var pointerInside = false
+
+    private var hovering: Bool { pointerPreview.map { $0.hoveredID == slot.id } ?? pointerInside }
 
     var body: some View {
         Button(action: action) {
@@ -316,17 +359,26 @@ private struct SceneTile: View {
             .foregroundStyle(featured ? RemoteStyle.featuredText : Color.primary)
             .padding(16)
             .frame(maxWidth: .infinity, minHeight: 120, maxHeight: 120, alignment: .leading)
-            .background(tileBackground, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous)
-                .strokeBorder(selected ? (featured ? Color.white.opacity(0.45) : Color.accentColor.opacity(0.65)) : Color.primary.opacity(0.06), lineWidth: selected ? 1.5 : 1))
-            .contentShape(RoundedRectangle(cornerRadius: 11))
+            .background(tileBackground, in: RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: Self.cornerRadius))
             .opacity(slot.scene.isAvailable ? 1 : 0.5)
         }
         .buttonStyle(.plain)
         .disabled((!editing && !slot.scene.isAvailable) || busy)
-        .onHover { hovering = $0 }
+        .onHover { pointerInside = $0 }
         .accessibilityLabel(accessibilityTitle)
         .accessibilityHint(Text(editing ? L("Select to move with Shift and arrow keys") : L("Run scene")))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        // Outside the button: a busy or unavailable tile fades, its focus does not.
+        .overlay { SceneFocusIndicator(focused: selected, ink: focusInk) }
+    }
+
+    /// The dark featured fill needs its own light ink in both themes. A busy or unavailable tile fades
+    /// towards the panel, where only the ink of the theme keeps its contrast.
+    private var focusInk: NSColor {
+        featured && slot.scene.isAvailable && !busy ? NSColor(RemoteStyle.featuredText) : .labelColor
     }
 
     private var accessibilityTitle: Text {

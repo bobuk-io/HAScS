@@ -33,7 +33,8 @@ include a stapled notarization ticket. Each release includes a SHA-256 checksum.
 - **Right-click:** open Settings or quit HAScS.
 - **1–9:** activate the corresponding scene, including numeric-keypad keys.
 - **Arrow keys:** select a scene spatially: left/right within a row, up/down
-  between rows. **Return:** activate it. **Escape:** hide the panel.
+  between rows. A solid outline inside the tile marks the selected scene. **Return:**
+  activate it. **Escape:** hide the panel.
 - **Command-comma** or the gear button: open Settings from the remote.
 - **Deep link:** open the remote without activating a scene:
 
@@ -132,6 +133,9 @@ swift build
 swift test
 ./Scripts/run.sh
 ```
+
+The keyboard focus of the scene tiles has its own offline checks, pictures and demo:
+see [docs/testing-scene-focus.md](docs/testing-scene-focus.md).
 
 `run.sh` builds a local app in `build/` and starts it. It refuses to overwrite a
 running development copy. Local builds use ad-hoc signing by default and are not

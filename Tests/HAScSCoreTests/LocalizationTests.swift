@@ -31,6 +31,21 @@ final class LocalizationTests: XCTestCase {
                        ["Choose a scene or press a number", "Виберіть сцену або натисніть номер", "Выберите сцену или нажмите номер"])
     }
 
+    /// What VoiceOver says about a tile, its actions and the confirmation of a request.
+    func testSpokenTileTextsKeepTheirMeaning() {
+        XCTAssertEqual(speeches.map { $0.say("\("Sleep"), scene \(3)") }.map { $0.contains("Sleep") && $0.contains("3") }, [true, true, true])
+        let unavailable = speeches.map { $0.say("\("Sleep"), scene \(3), unavailable") }
+        // The Ukrainian and the Russian word are the same.
+        XCTAssertEqual(unavailable, ["Sleep, scene 3, unavailable", "Sleep, сцена 3, недоступна", "Sleep, сцена 3, недоступна"])
+        for (speech, text) in zip(speeches, unavailable) {
+            XCTAssertTrue(text.hasPrefix(speech.say("\("Sleep"), scene \(3)") + ", "), text)
+        }
+        for key: Phrase in ["Move earlier", "Move later", "Activation request sent", "Select to move with Shift and arrow keys"] {
+            let texts = speeches.map { $0.say(key) }
+            XCTAssertFalse(texts.dropFirst().contains(texts[0]), "\(texts)")
+        }
+    }
+
     func testSceneCountPluralForms() {
         let expected = [["1 scene", "2 scenes", "5 scenes", "11 scenes", "21 scenes"],
                         ["1 сцена", "2 сцени", "5 сцен", "11 сцен", "21 сцена"],

@@ -145,6 +145,13 @@ final class SceneStore {
         return true
     }
 
+    /// A drop on a tile: exactly one dragged scene takes the position of `targetID`.
+    func dropScenes(_ ids: [String], on targetID: String) -> Bool {
+        guard ids.count == 1, let id = ids.first,
+              let position = slots.firstIndex(where: { $0.id == targetID }) else { return false }
+        return moveScene(id, toPosition: position)
+    }
+
     func moveSelectedScene(_ direction: SceneGridDirection) {
         guard isReordering,
               let selected = slots.first(where: { $0.number == selectedNumber }),

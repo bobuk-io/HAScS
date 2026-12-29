@@ -15,11 +15,57 @@ enum SceneKeys {
     }
 }
 
+/// The keys of the scene panel. The key monitor of the app and of the focus demo pass their events here.
+@MainActor
+struct ScenePanelKeys {
+    let store: SceneStore
+    let activate: (Int) -> Void
+    let close: () -> Void
+    let openSettings: () -> Void
+
+    /// Whether the panel used the event; any other event goes on to the window.
+    func handle(_ event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if event.keyCode == VirtualKey.comma && modifiers.contains(.command) && !event.isARepeat {
+            openSettings()
+            return true
+        }
+        // Other ⌘ shortcuts go to BobukPanel: ⌘W closes, ⌘Q is swallowed.
+        guard modifiers.intersection([.command, .control, .option]).isEmpty, !event.isARepeat else { return false }
+        if let number = SceneKeys.number(forKeyCode: event.keyCode) {
+            if !store.isReordering { activate(number) }
+            return true
+        }
+        let direction: SceneGridDirection? = switch event.keyCode {
+        case VirtualKey.left: .left
+        case VirtualKey.right: .right
+        case VirtualKey.up: .up
+        case VirtualKey.down: .down
+        default: nil
+        }
+        if let direction {
+            if store.isReordering && modifiers.contains(.shift) { store.moveSelectedScene(direction) }
+            else { store.moveSelection(direction) }
+            return true
+        }
+        // Escape cancels reordering before it closes the panel, so it is handled here.
+        if event.keyCode == VirtualKey.escape {
+            if store.isReordering { store.finishReordering(save: false) }
+            else { close() }
+            return true
+        }
+        guard VirtualKey.isReturn(event.keyCode) else { return false }
+        if store.isReordering { store.finishReordering(save: true) }
+        else if let number = store.selectedNumber { activate(number) }
+        return true
+    }
+}
+
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let store: SceneStore
     private var statusItem: NSStatusItem!
-    private var panel: BobukPanel!
+    private(set) var panel: BobukPanel!
     private var settings: HostedWindowController!
     private var keyMonitor: Any?
     private var refreshTask: Task<Void, Never>?
@@ -132,7 +178,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return panel
     }
 
-    private func configurePanel() {
+    func configurePanel() {
         let panel = Self.makeScenePanel()
         // Focus loss and ⌘W close the panel through BobukPanel. Clicking another application
         // dismisses this quick launcher, but never attempts to cancel an already-sent HA request.
@@ -176,42 +222,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// The commands of the panel; it exists after `configurePanel()`.
+    var keys: ScenePanelKeys {
+        ScenePanelKeys(store: store,
+                       activate: { [weak self] in self?.activate($0) },
+                       close: { [weak self] in self?.panel.dismiss(.escape) },
+                       openSettings: { [weak self] in self?.openSettings() })
+    }
+
     private func configureKeyMonitor() {
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, self.panel.isKeyWindow else { return event }
-            let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-            if event.keyCode == VirtualKey.comma && modifiers.contains(.command) && !event.isARepeat {
-                self.openSettings()
-                return nil
-            }
-            // Other ⌘ shortcuts go to BobukPanel: ⌘W closes, ⌘Q is swallowed.
-            guard modifiers.intersection([.command, .control, .option]).isEmpty, !event.isARepeat else { return event }
-            if let number = SceneKeys.number(forKeyCode: event.keyCode) {
-                if !self.store.isReordering { self.activate(number) }
-                return nil
-            }
-            let direction: SceneGridDirection? = switch event.keyCode {
-            case VirtualKey.left: .left
-            case VirtualKey.right: .right
-            case VirtualKey.up: .up
-            case VirtualKey.down: .down
-            default: nil
-            }
-            if let direction {
-                if self.store.isReordering && modifiers.contains(.shift) { self.store.moveSelectedScene(direction) }
-                else { self.store.moveSelection(direction) }
-                return nil
-            }
-            // Escape cancels reordering before it closes the panel, so it is handled here.
-            if event.keyCode == VirtualKey.escape {
-                if self.store.isReordering { self.store.finishReordering(save: false) }
-                else { self.panel.dismiss(.escape) }
-                return nil
-            }
-            guard VirtualKey.isReturn(event.keyCode) else { return event }
-            if self.store.isReordering { self.store.finishReordering(save: true) }
-            else if let number = self.store.selectedNumber { self.activate(number) }
-            return nil
+            return self.keys.handle(event) ? nil : event
         }
     }
 

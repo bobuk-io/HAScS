@@ -101,4 +101,145 @@ private final class PasteRecorder: NSTextView {
         XCTAssertEqual(recorder.pastes, 2)
         XCTAssertFalse(window.isVisible)
     }
+
+    // MARK: Key commands. The events go straight to the commands of the real delegate, never to the session.
+
+    private let arrows: [SceneGridDirection: UInt16] = [.left: 123, .right: 124, .down: 125, .up: 126]
+    private let returnKey: UInt16 = 36, keypadEnter: UInt16 = 76, escape: UInt16 = 53
+
+    private func key(_ keyCode: UInt16, _ modifiers: NSEvent.ModifierFlags = [], repeats: Bool = false) throws -> NSEvent {
+        // A real arrow key also has these two flags.
+        let flags = arrows.values.contains(keyCode) ? modifiers.union([.function, .numericPad]) : modifiers
+        return try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0,
+                                              context: nil, characters: "", charactersIgnoringModifiers: "", isARepeat: repeats,
+                                              keyCode: keyCode))
+    }
+
+    private func withDelegate(_ state: SceneFocusPreset.State, _ body: (AppDelegate, SceneFocusSession) async throws -> Void) async throws {
+        _ = NSApplication.shared
+        let session = try SceneFocusSession(SceneFocusPreset(count: .nine, state: state, theme: .light))
+        defer { session.end() }
+        let delegate = AppDelegate(store: session.store)
+        delegate.configurePanel()
+        defer { delegate.panel.close() }
+        await session.prepare()
+        try await body(delegate, session)
+        XCTAssertFalse(delegate.panel.isVisible)
+    }
+
+    /// Until the started activation is over, and a bit longer for one that must not come.
+    private func finishActivation(_ session: SceneFocusSession) async throws {
+        for _ in 0..<20 { await Task.yield() }
+        for _ in 0..<200 where session.store.isActivating { try await Task.sleep(for: .milliseconds(5)) }
+    }
+
+    private func sentIDs(_ session: SceneFocusSession) throws -> [String] {
+        try session.transport.posts.map { post in
+            XCTAssertEqual(post.httpMethod, "POST")
+            XCTAssertEqual(post.url?.absoluteString, "https://demo.invalid/api/services/scene/turn_on")
+            return try XCTUnwrap(JSONDecoder().decode([String: String].self, from: XCTUnwrap(post.httpBody))["entity_id"])
+        }
+    }
+
+    func testEachDigitKeySendsOneRequestForItsScene() async throws {
+        try await withDelegate(.idleFirst) { delegate, session in
+            let digits: [UInt16] = [18, 19, 20, 21, 23, 22, 26, 28, 25, 83, 84, 85, 86, 87, 88, 89, 91, 92]
+            for code in digits {
+                XCTAssertTrue(delegate.keys.handle(try key(code)))
+                try await finishActivation(session)
+            }
+            let ids = session.store.slots.map(\.id)
+            XCTAssertEqual(try sentIDs(session), ids + ids)
+            XCTAssertEqual(session.store.selectedNumber, 9)
+            // 0, a held key and a shortcut are not scene commands.
+            XCTAssertFalse(delegate.keys.handle(try key(29)))
+            XCTAssertFalse(delegate.keys.handle(try key(18, repeats: true)))
+            for modifier in [NSEvent.ModifierFlags.command, .control, .option] { XCTAssertFalse(delegate.keys.handle(try key(18, modifier))) }
+            try await finishActivation(session)
+            XCTAssertEqual(session.transport.posts.count, 18)
+        }
+    }
+
+    func testArrowsSelectAndReturnSendsTheSelectedScene() async throws {
+        for enter in [returnKey, keypadEnter] {
+            try await withDelegate(.idleFirst) { delegate, session in
+                // Column three through the short last row and back.
+                for (direction, expected) in [(SceneGridDirection.right, 2), (.down, 5), (.down, 8), (.down, 9), (.up, 8), (.left, 7)] {
+                    XCTAssertTrue(delegate.keys.handle(try key(XCTUnwrap(arrows[direction]))))
+                    XCTAssertEqual(session.store.selectedNumber, expected)
+                }
+                try await finishActivation(session)
+                XCTAssertEqual(session.transport.posts.count, 0)
+                XCTAssertTrue(delegate.keys.handle(try key(enter)))
+                try await finishActivation(session)
+                XCTAssertEqual(try sentIDs(session), [session.store.slots[6].id])
+                XCTAssertEqual(session.store.selectedNumber, 7)
+            }
+        }
+    }
+
+    func testUnavailableSceneIsSkippedAndItsKeySendsNothing() async throws {
+        try await withDelegate(.unavailableOrdinary) { delegate, session in
+            XCTAssertTrue(delegate.keys.handle(try key(21))) // 4
+            XCTAssertTrue(delegate.keys.handle(try key(XCTUnwrap(arrows[.down])))) // 3
+            XCTAssertTrue(delegate.keys.handle(try key(XCTUnwrap(arrows[.right])))) // over 4 to 5
+            XCTAssertEqual(session.store.selectedNumber, 5)
+            try await finishActivation(session)
+            XCTAssertEqual(session.transport.posts.count, 0)
+        }
+    }
+
+    func testReorderKeysMoveSaveAndCancelWithoutRequests() async throws {
+        for saves in [true, false] {
+            try await withDelegate(.reorderUnavailableOrdinary) { delegate, session in
+                let store = session.store, original = store.slots.map(\.id)
+                let saved = session.defaults.dictionary(forKey: "sceneAssignments.v1") as? [String: Int]
+                XCTAssertTrue(delegate.keys.handle(try key(18))) // a digit does nothing here
+                XCTAssertEqual(store.selectedNumber, 4)
+                XCTAssertTrue(delegate.keys.handle(try key(XCTUnwrap(arrows[.left]), .shift)))
+                XCTAssertEqual(store.slots.map(\.id), [0, 1, 3, 2, 4, 5, 6, 7, 8].map { original[$0] })
+                XCTAssertEqual(store.selectedNumber, 3)
+                XCTAssertTrue(delegate.keys.handle(try key(XCTUnwrap(arrows[.right])))) // only the selection
+                XCTAssertEqual(store.selectedNumber, 4)
+                XCTAssertEqual(session.defaults.dictionary(forKey: "sceneAssignments.v1") as? [String: Int], saved)
+                XCTAssertTrue(delegate.keys.handle(try key(saves ? returnKey : escape)))
+                XCTAssertFalse(store.isReordering)
+                let now = session.defaults.dictionary(forKey: "sceneAssignments.v1") as? [String: Int]
+                if saves {
+                    XCTAssertEqual(now?[original[3]], 3)
+                    XCTAssertEqual(now?[original[2]], 4)
+                } else {
+                    XCTAssertEqual(store.slots.map(\.id), original)
+                    XCTAssertEqual(now, saved)
+                }
+                try await finishActivation(session)
+                XCTAssertEqual(session.transport.posts.count, 0)
+            }
+        }
+    }
+
+    /// Focus loss, ⌘W and the close button end in the dismissal of the panel, which discards the draft.
+    func testClosingThePanelCancelsReordering() async throws {
+        try await withDelegate(.reorderOrdinary) { delegate, session in
+            let original = session.store.slots.map(\.id)
+            XCTAssertTrue(delegate.keys.handle(try key(XCTUnwrap(arrows[.up]), .shift)))
+            XCTAssertNotEqual(session.store.slots.map(\.id), original)
+            delegate.panel.dismiss(.resignedKey)
+            XCTAssertFalse(session.store.isReordering)
+            XCTAssertEqual(session.store.slots.map(\.id), original)
+            XCTAssertEqual(session.transport.posts.count, 0)
+        }
+    }
+
+    func testEscapeClosesAndCommandCommaOpensSettings() async throws {
+        try await withDelegate(.idleFirst) { _, session in
+            var commands: [String] = []
+            let keys = ScenePanelKeys(store: session.store, activate: { commands.append("activate \($0)") },
+                                      close: { commands.append("close") }, openSettings: { commands.append("settings") })
+            XCTAssertTrue(keys.handle(try key(escape)))
+            XCTAssertTrue(keys.handle(try key(43, .command)))
+            XCTAssertFalse(keys.handle(try key(13, .command))) // ⌘W is the panel's
+            XCTAssertEqual(commands, ["close", "settings"])
+        }
+    }
 }

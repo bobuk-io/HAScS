@@ -186,6 +186,48 @@ final class SceneReorderingTests: XCTestCase {
         XCTAssertEqual(store.selectedNumber, 3)
     }
 
+    func testDropMovesOneSceneToTheTargetWithoutActivation() async throws {
+        let (store, defaults, suite, transport) = try fixture(sceneCount: 9)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        await store.refresh()
+        let original = store.slots
+        XCTAssertFalse(store.dropScenes([original[4].id], on: original[0].id)) // not in edit mode
+        store.beginReordering()
+        XCTAssertFalse(store.dropScenes([], on: original[0].id))
+        XCTAssertFalse(store.dropScenes([original[4].id, original[5].id], on: original[0].id))
+        XCTAssertFalse(store.dropScenes(["scene.foreign"], on: original[0].id))
+        XCTAssertFalse(store.dropScenes([original[4].id], on: "scene.foreign"))
+        XCTAssertEqual(store.slots, original)
+        XCTAssertTrue(store.dropScenes([original[2].id], on: original[0].id)) // an unavailable scene
+        XCTAssertFalse(original[2].scene.isAvailable)
+        XCTAssertEqual(store.slots.map(\.id), [2, 0, 1, 3, 4, 5, 6, 7, 8].map { original[$0].id })
+        XCTAssertEqual(store.slots.map(\.number), Array(1...9))
+        XCTAssertEqual(store.selectedNumber, 1)
+        store.finishReordering(save: true)
+        // The first scene cannot run, so the normal selection goes to the next one.
+        XCTAssertEqual(store.selectedNumber, 2)
+        let requests = await transport.captured()
+        XCTAssertEqual(requests.map(\.httpMethod), ["GET"])
+    }
+
+    func testUnavailableSceneCanBeSelectedOnlyWhileReordering() async throws {
+        let (store, defaults, suite, transport) = try fixture(sceneCount: 9)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        await store.refresh()
+        let unavailable = try XCTUnwrap(store.slots.first { !$0.scene.isAvailable }?.number)
+        store.selectForReordering(unavailable)
+        XCTAssertNotEqual(store.selectedNumber, unavailable)
+        let activated = await store.activate(number: unavailable)
+        XCTAssertFalse(activated)
+        store.beginReordering()
+        store.selectForReordering(unavailable)
+        XCTAssertEqual(store.selectedNumber, unavailable)
+        store.finishReordering(save: false)
+        XCTAssertEqual(store.selectedNumber, 1)
+        let requests = await transport.captured()
+        XCTAssertEqual(requests.map(\.httpMethod), ["GET"])
+    }
+
     func testConfigurationChangeDiscardsEditingState() async throws {
         let (store, defaults, suite, _) = try fixture()
         defer { defaults.removePersistentDomain(forName: suite) }
