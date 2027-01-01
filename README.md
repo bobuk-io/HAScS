@@ -100,7 +100,8 @@ screen under the pointer, the Settings window (`ChromeWindow` with `HostedWindow
 which releases the token field on close and routes Command-C/V/X/A/Z to its fields without
 an Edit menu), layout-independent digit keys (`VirtualKey`), app activation, Keychain access
 (`KeychainItem`), the localization bundle lookup without `Bundle.module` (`AppBundle`) and
-the localized shortcut hints in the footer. Scene tiles, grid navigation, digit hotkeys, reordering, the status-item clicks
+the localized shortcut hints in the footer and the simple buttons of the panel (`ShortcutFooter`,
+`QuietButtonStyle`, `GlyphButton`, in the HAScS colors). Scene tiles, grid navigation, digit hotkeys, reordering, the status-item clicks
 and scene activation remain app-owned. English, Ukrainian and Russian are retained.
 
 BobukKit is a public SwiftPM dependency on its `main` branch; no GitHub account or sibling

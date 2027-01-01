@@ -6,12 +6,18 @@ enum RemoteStyle {
     static let featured = Color(red: 0.25, green: 0.30, blue: 0.25)
     static let featuredText = Color(red: 0.96, green: 0.96, blue: 0.92)
     static let accent = Color(red: 0.70, green: 0.36, blue: 0.22)
-    /// System colors with the HAScS accent: the panel's hints and the Settings window chrome.
+    /// System colors with the HAScS accent: the panel's hints and buttons and the Settings window chrome.
+    /// `badgeInk` is the label on the accent, in both themes: white has 4.6:1 there, the label color less.
     static var palette: PickerPalette {
         PickerPalette(surface: NSColor.windowBackgroundColor, text: NSColor.labelColor,
                       secondary: NSColor.secondaryLabelColor, accent: NSColor(accent),
-                      border: NSColor.separatorColor, badgeInk: NSColor.labelColor)
+                      border: NSColor.separatorColor, badgeInk: NSColor.white)
     }
+    /// The simple buttons of the panel; the scene tiles draw themselves.
+    static func button(prominent: Bool = false) -> QuietButtonStyle {
+        QuietButtonStyle(palette: palette, prominent: prominent, height: buttonHeight)
+    }
+    static let buttonHeight: CGFloat = 24
 }
 
 /// A fixed hover or drop target for the focus demo and its pictures: a pointer cannot stand on a tile
@@ -70,19 +76,18 @@ struct ScenePanelView: View {
                 Button(action: store.beginReordering) {
                     Label { Text(L("Reorder")) } icon: { Image(systemName: "arrow.up.arrow.down") }
                 }
+                .buttonStyle(RemoteStyle.button())
                 .disabled(store.isActivating || store.successName != nil)
                 .help(Text(L("Reorder scenes")))
                 .accessibilityLabel(Text(L("Reorder scenes")))
             }
-            Button(action: settings) {
-                Image(systemName: "gearshape").font(.system(size: 13))
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
-            .help(Text(L("Home Assistant settings")))
-            .accessibilityLabel(Text(L("Home Assistant settings")))
-            .padding(.leading, 8)
+            GlyphButton(.settings, label: L("Home Assistant settings"), palette: RemoteStyle.palette,
+                        width: 22, height: 22, glyphSize: 15, action: settings)
+                .padding(.leading, 4)
+                .padding(.trailing, -4) // the glyph, not its hit area, ends at the edge of the tiles
         }
+        // The same with and without the Reorder button, so the tiles do not jump.
+        .frame(height: RemoteStyle.buttonHeight)
         .padding(.horizontal, 25)
         .padding(.top, 25)
     }
@@ -245,6 +250,7 @@ struct ScenePanelView: View {
                 Button(action: refresh) { Text(L("Refresh")) }
                 Button(action: settings) { Text(L("Settings…")) }
             }
+            .buttonStyle(RemoteStyle.button())
             .padding(.top, 5)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -255,38 +261,41 @@ struct ScenePanelView: View {
         VStack(spacing: 0) {
             Divider()
             HStack(spacing: 8) {
-                if store.isReordering {
-                    Text(L("Shift + arrows move"))
+                if !store.isReordering, let last = store.lastSentName {
+                    Text(L("Last request · \(last)")).lineLimit(1)
                     Spacer()
+                }
+                // Next to the last request the hints keep their width, and a long scene name is cut.
+                ShortcutFooter(hints, palette: RemoteStyle.palette)
+                    .fixedSize(horizontal: !store.isReordering && store.lastSentName != nil, vertical: false)
+                if store.isReordering {
                     Button { store.finishReordering(save: false) } label: {
                         Text(L("Cancel"))
                     }
                     Button { store.finishReordering(save: true) } label: {
                         Text(L("Done"))
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(RemoteStyle.button(prominent: true))
                 } else {
-                    if let last = store.lastSentName {
-                        Text(L("Last request · \(last)")).lineLimit(1)
-                    } else {
-                        Image(systemName: "keyboard").accessibilityHidden(true)
-                        Text(L("1–9 run"))
-                    }
-                    Spacer()
-                    ShortcutFooter([
-                        .init("↑↓", L("select")),
-                        .init("↵", L("run")),
-                    ], palette: RemoteStyle.palette)
-                    Button(action: close) { Text(L("esc  close")) }.buttonStyle(.plain)
+                    Button(action: close) { Text(L("esc  close")) }
                         .accessibilityLabel(Text(L("Close remote")))
                 }
             }
+            .buttonStyle(RemoteStyle.button())
             .font(.caption2).foregroundStyle(.secondary)
             .padding(.horizontal, 25)
             .frame(height: 44)
         }
     }
 
+    /// The keys of the current mode. `ScenePanelKeys` handles them; the hints only name them.
+    private var hints: [ShortcutHint] {
+        if store.isReordering {
+            return [.init(L("Shift + arrows"), L("move"), accessibilityDescription: L("Shift + arrows move"))]
+        }
+        let numbers = ShortcutHint("1–9", L("run"), accessibilityDescription: L("1–9 run"))
+        return (store.lastSentName == nil ? [numbers] : []) + [.init("↑↓", L("select")), .init("↵", L("run"))]
+    }
 
     private var statusLabel: String {
         switch store.status {

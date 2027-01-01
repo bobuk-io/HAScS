@@ -19,13 +19,14 @@ final class SceneFocusFixture {
     var store: SceneStore { session.store }
 
     init(_ preset: SceneFocusPreset, unavailable: Set<Int>? = nil,
-         activate: ((Int) -> Void)? = nil) async throws {
+         activate: ((Int) -> Void)? = nil, close: @escaping () -> Void = {}, refresh: (() -> Void)? = nil,
+         settings: @escaping () -> Void = {}) async throws {
         // As with a running assistive program: the scroll view then also lists its tiles. Only in this process.
         // AppKit has only the old informal method for it, which Swift marks as deprecated.
         NSApplication.shared.perform(NSSelectorFromString("accessibilitySetValue:forAttribute:"), with: true, with: "AXEnhancedUserInterface")
         self.preset = preset
         session = try SceneFocusSession(preset, unavailable: unavailable)
-        let root = session.view(activate: activate).environment(\.accessibilityEnabled, true)
+        let root = session.view(activate: activate, close: close, refresh: refresh, settings: settings).environment(\.accessibilityEnabled, true)
         host = NSHostingView(rootView: root)
         window = NSWindow(contentRect: NSRect(origin: .zero, size: Self.panelSize), styleMask: .borderless,
                           backing: .buffered, defer: false)

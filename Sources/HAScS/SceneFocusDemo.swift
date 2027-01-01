@@ -139,6 +139,8 @@ final class SceneFocusTransport: HTTPTransport {
 
     @ObservationIgnored private let scenes: Data
     @ObservationIgnored var answer: Answer
+    /// The HTTP status of the scene list; another one than 200 is a home that cannot be reached.
+    @ObservationIgnored var listStatus = 200
     private(set) var requests: [URLRequest] = []
     var posts: [URLRequest] { requests.filter { $0.httpMethod != "GET" } }
 
@@ -151,7 +153,7 @@ final class SceneFocusTransport: HTTPTransport {
         requests.append(request)
         let isActivation = request.httpMethod != "GET"
         if isActivation && answer == .never { try await Task.sleep(for: .seconds(86_400)) }
-        let status = isActivation && answer == .serverError ? 500 : 200
+        let status = isActivation ? (answer == .serverError ? 500 : 200) : listStatus
         guard let url = request.url,
               let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil) else {
             throw URLError(.badURL)
@@ -255,10 +257,11 @@ final class SceneFocusSession {
     /// Stops the waiting request.
     func end() { activation?.cancel() }
 
-    func view(activate: ((Int) -> Void)? = nil, close: @escaping () -> Void = {}) -> some View {
+    func view(activate: ((Int) -> Void)? = nil, close: @escaping () -> Void = {}, refresh: (() -> Void)? = nil,
+              settings: @escaping () -> Void = {}) -> some View {
         ScenePanelView(store: store,
                        activate: activate ?? { [store] number in Task { await store.activate(number: number) } },
-                       close: close, refresh: { [store] in Task { await store.refresh() } }, settings: {})
+                       close: close, refresh: refresh ?? { [store] in Task { await store.refresh() } }, settings: settings)
             .environment(\.scenePointerPreview, pointer)
     }
 }

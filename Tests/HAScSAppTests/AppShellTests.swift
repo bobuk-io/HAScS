@@ -193,6 +193,8 @@ private final class PasteRecorder: NSTextView {
         for saves in [true, false] {
             try await withDelegate(.reorderUnavailableOrdinary) { delegate, session in
                 let store = session.store, original = store.slots.map(\.id)
+                // The footer of this mode fits into the fixed panel.
+                XCTAssertEqual(delegate.panel.contentView?.fittingSize, NSSize(width: 622, height: 505))
                 let saved = session.defaults.dictionary(forKey: "sceneAssignments.v1") as? [String: Int]
                 XCTAssertTrue(delegate.keys.handle(try key(18))) // a digit does nothing here
                 XCTAssertEqual(store.selectedNumber, 4)
